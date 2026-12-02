@@ -1,133 +1,112 @@
-# Loan Management and EMI Calculator
+# Loan EMI Calculator and Eligibility Checker
 
-A console-based **C++ loan management project** that calculates Equated Monthly Instalments (EMI), checks basic applicant eligibility, and generates a month-by-month loan repayment schedule.
+A console-based C++ project that calculates the Equated Monthly Instalment (EMI) for a loan and checks whether an applicant meets the project's basic eligibility conditions. For eligible applicants, it displays the loan summary and can generate a month-by-month amortization schedule.
 
-The project demonstrates core Object-Oriented Programming (OOP) concepts using classes, objects, structures, constructors, function overloading, and exception handling.
+## Features
 
-## Project File
+- Accepts applicant details, including name, age, monthly salary and existing monthly obligations.
+- Accepts loan details, including principal amount, annual interest rate and tenure in months.
+- Calculates monthly EMI, total repayment amount and total interest payable.
+- Checks age, minimum salary and EMI affordability conditions separately.
+- Approves or rejects the application based on all three eligibility checks.
+- Optionally generates an amortization schedule showing opening balance, EMI, interest, principal repaid and closing balance for each month.
+- Validates numeric input and handles invalid loan details using exception handling.
+- Handles a zero-interest loan separately to avoid division by zero in the EMI formula.
 
-```text
-oops project.cpp
-```
+## Eligibility Conditions Used
 
-## Key Features
+The program uses the following fixed conditions:
 
-1. **EMI and loan calculations** — Calculates the monthly EMI, total repayment amount, and total interest using the reducing-balance EMI formula. It also provides overloaded EMI calculations for a processing fee and a moratorium period.
-2. **Applicant eligibility assessment** — Checks the applicant's age, monthly salary, and EMI affordability against the eligibility rules configured in the program.
-3. **Amortization schedule** — Displays each month's opening balance, EMI, interest component, principal component, and closing balance.
+| Condition | Rule |
+|---|---|
+| Age | Applicant must be between 21 and 60 years old, inclusive. |
+| Minimum monthly salary | At least Rs. 15,000. |
+| EMI affordability | Proposed EMI plus existing monthly obligations must not exceed 50% of monthly salary. |
 
-## How It Works
-
-When the program runs, it:
-
-1. Collects the applicant's name, age, monthly salary, existing monthly obligations, loan amount, annual interest rate, and loan tenure.
-2. Validates the entered loan and applicant details.
-3. Calculates the regular monthly EMI.
-4. Checks the applicant against the program's age, salary, and EMI affordability rules.
-5. Displays the applicant details and eligibility results.
-6. If the applicant passes all checks, displays the loan summary and asks whether to generate the amortization schedule.
-
-If an invalid value is detected, exception handling displays an error message and stops processing the application.
+An application is approved only when all three conditions pass. These are sample rules defined in the project, not official eligibility criteria for any bank or lender.
 
 ## EMI Formula
 
-The regular EMI is calculated using the reducing-balance formula:
+For a loan with a positive monthly interest rate:
 
 \[
-EMI = \frac{P \times R \times (1+R)^N}{(1+R)^N-1}
+EMI = \frac{P \times r \times (1+r)^n}{(1+r)^n-1}
 \]
 
 Where:
 
-- `P` = Principal loan amount
-- `R` = Monthly interest rate, calculated as `annual interest rate / 1200`
-- `N` = Total number of monthly instalments
+- `P` = principal loan amount
+- `r` = monthly interest rate, calculated as `annual interest rate / 1200`
+- `n` = loan tenure in months
 
-For a zero-interest loan, the program calculates EMI as `principal / tenure in months`.
+For a zero-interest loan, the program uses:
 
-The program also calculates:
+\[
+EMI = \frac{P}{n}
+\]
 
-- **Total repayment** = Monthly EMI × Number of months
-- **Total interest** = Total repayment − Principal amount
-
-## OOP Concepts Used
+## C++ Concepts Used
 
 | Concept | How it is used |
 |---|---|
-| Classes and objects | `EMICalculator` and `LoanApplication` classes; objects are created in the program. |
-| Structure | `Applicant` stores applicant and loan information. |
-| Constructor | `EMICalculator` initializes the principal, annual interest rate, and tenure, and checks the loan values. |
-| Function overloading | `calculateEMI()` has versions for regular EMI, EMI including a processing fee, and EMI after a moratorium period. |
-| Static data members | `static constexpr` values define the eligibility limits. |
-| Exception handling | `throw`, `try`, and `catch` handle invalid loan and applicant data. |
-| Encapsulation | Loan-calculation data is stored in the private section of `EMICalculator`. |
+| Classes and objects | `EMICalculator` and `LoanApplication` are classes; objects are created in `main()` and during application processing. |
+| Structures | The `Applicant` structure groups the applicant's data. |
+| Constructors | `EMICalculator` uses a parameterized constructor to initialize and validate loan details. |
+| Function templates | `readNumber<T>()` is a function template used to read different numeric types. |
+| Exception handling | `throw`, `try`, and `catch` handle invalid loan details and input validation errors. |
+| Static data members | `LoanApplication` defines static `constexpr` eligibility constants. |
+| Constant member functions | Several member functions, such as `calculateEMI()` and the eligibility checks, are marked `const`. |
+| Encapsulation | Class data is kept private and accessed through public member functions. |
+| Conditional statements and loops | `if` statements check validity and eligibility; `while` and `for` loops handle input and the amortization schedule. |
+| Input/output and formatting | `cin`, `cout`, `iomanip`, `setw()` and `setprecision()` handle console input and formatted output. |
 
-## Eligibility Rules in This Project
+## Checklist Mapping
 
-The current program uses the following example rules:
+This table maps the topics shown in the project checklist to this source code.
 
-| Check | Configured rule |
-|---|---:|
-| Minimum age | 21 years |
-| Maximum age | 60 years |
-| Minimum monthly salary | ₹15,000 |
-| Maximum EMI plus existing obligations | 50% of monthly salary |
-
-These values are defined in `LoanApplication` as `MIN_AGE`, `MAX_AGE`, `MIN_SALARY`, and `MAX_EMI_RATIO`. They are **project-specific example limits**, not universal lending rules or a guarantee of approval by a bank.
+| Checklist topic | Status |
+|---|---|
+| Classes and Objects | Used |
+| Structures | Used |
+| Function Overloading | Not used |
+| Dynamic Memory Allocation | Not used |
+| Array of Objects | Not used |
+| Constructors | Used |
+| Destructors | No user-defined destructor; compiler-generated destructors are used |
+| Friend Function | Not used |
+| `this` Pointer | Not used explicitly |
+| Constant Data Members / Member Functions | `const` member functions are used; no `const` data members are declared |
+| Static Data Members / Member Functions | Static data members are used; no static member functions are declared |
+| Inheritance | Not used |
+| Function Overriding | Not used |
+| Virtual Functions | Not used |
+| Operator Overloading | Not used |
+| Function Templates | Used |
+| Class Templates | Not used |
+| Exception Handling | Used |
+| File Handling | Not used; input and output are through the console |
 
 ## Requirements
 
-- A C++ compiler that supports C++11 or later
-- Standard C++ library
-- Terminal or command prompt
-
-The program uses these standard headers:
-
-- `<iostream>`
-- `<iomanip>`
-- `<cmath>`
-- `<string>`
-- `<stdexcept>`
+- A C++ compiler that supports C++11 or later, such as `g++`.
 
 ## Compile and Run
 
-Open a terminal in the folder containing `oops project.cpp`.
-
-### Linux / macOS
+On Linux or macOS:
 
 ```bash
-g++ -std=c++11 -Wall -Wextra "oops project.cpp" -o loan_planner
-./loan_planner
+g++ -std=c++11 loan_emi_calculator.cpp -o loan_emi_calculator
+./loan_emi_calculator
 ```
 
-### Windows (MinGW-w64)
+On Windows with MinGW:
 
 ```bash
-g++ -std=c++11 -Wall -Wextra "oops project.cpp" -o loan_planner.exe
-.\loan_planner.exe
+g++ -std=c++11 loan_emi_calculator.cpp -o loan_emi_calculator.exe
+.\loan_emi_calculator.exe
 ```
 
-If your source file is in another directory, first navigate to that directory or provide the full path to the source file.
+## Project Files
 
-## Input Details
-
-The program asks for:
-
-| Input | Description |
-|---|---|
-| Applicant name | Name of the loan applicant |
-| Age | Applicant's age in years |
-| Monthly salary | Applicant's monthly income |
-| Existing obligations | Existing monthly loan or debt payments |
-| Loan amount | Principal amount requested |
-| Annual interest rate | Yearly interest rate in percent |
-| Tenure | Repayment period in months |
-
-## Notes and Scope
-
-- The processing-fee and moratorium calculations are available as overloaded `calculateEMI()` methods. The current interactive application flow does not ask the user for a processing fee or moratorium period.
-- The standard loan summary and amortization schedule use the regular EMI calculation.
-- The moratorium overload assumes interest is compounded monthly and added to the principal during the moratorium period.
-- The processing-fee overload assumes the fee is added to the financed principal.
-- The program is an educational OOP project. Its eligibility rules are simplified examples and should not be used as an actual bank lending decision system.
-- The program currently displays results in the console; it does not save applications or repayment schedules to a file.
+- `loan_emi_calculator.cpp` — complete C++ source code.
+- `README.md` — project overview, features, formulas, and concepts used.
