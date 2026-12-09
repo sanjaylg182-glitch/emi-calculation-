@@ -101,21 +101,7 @@ For each displayed repayment month:
 
 The program displays up to 12 repayment months. If fewer than 12 repayment months remain, it displays only the remaining months.
 
-## Compile and Run
 
-On Linux with g++:
-
-```bash
-g++ main.cpp -o emi_calculator
-./emi_calculator
-```
-
-To specify the C++ standard:
-
-```bash
-g++ -std=c++11 main.cpp -o emi_calculator
-./emi_calculator
-```
 
 ## Notes and Limitations
 
