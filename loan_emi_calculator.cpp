@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cmath>
-#include <iomanip>
+#include <string>
 using namespace std;
 
 // Applicant Structure
@@ -68,21 +68,15 @@ public:
 
     // Check Applicant Eligibility
     bool checkEligibility(Applicant a, double emi) const {
-
         double totalMonthlyPayment = emi + a.existingObligations;
         double maximumAllowed = a.monthlyIncome * MAX_EMI_RATIO;
 
         cout << "\n===== ELIGIBILITY DETAILS =====\n";
-
         cout << "Monthly Income: " << a.monthlyIncome << endl;
         cout << "Existing Obligations: " << a.existingObligations << endl;
         cout << "New Loan EMI: " << emi << endl;
-
-        cout << "Total Monthly Payments: "
-             << totalMonthlyPayment << endl;
-
-        cout << "Maximum Allowed Payments: "
-             << maximumAllowed << endl;
+        cout << "Total Monthly Payments: " << totalMonthlyPayment << endl;
+        cout << "Maximum Allowed Payments: " << maximumAllowed << endl;
 
         if (a.age < 21 || a.age > 60) {
             cout << "\nLoan Rejected: Age criteria not satisfied.\n";
@@ -100,7 +94,6 @@ public:
 
     // Display Interest Rate Slab
     void displayRateSlab(double rate) const {
-
         cout << "\nInterest Rate Slab: ";
 
         if (rate <= RATE_SLAB_1)
@@ -115,51 +108,44 @@ public:
         cout << endl;
     }
 
-    // Display First 12 Months Amortization Schedule
+    // Display the first 12 repayment months
     void displayAmortization(double principal, double rate,
-                             double emi, int moratorium) const {
-
+                             double emi, int moratorium,
+                             int totalMonths) const {
         double r = rate / 1200;
 
-        // Adjust principal for processing fee and moratorium
+        // Add interest accumulated during the moratorium
         principal = principal * pow(1 + r, moratorium);
 
-        cout << "\n===== FIRST 12 MONTHS AMORTIZATION SCHEDULE =====\n";
+        int remainingMonths = totalMonths - moratorium;
+        int monthsToDisplay = remainingMonths < 12 ? remainingMonths : 12;
 
-        cout << left
-             << setw(10) << "Month"
-             << setw(18) << "EMI"
-             << setw(18) << "Interest"
-             << setw(18) << "Principal"
-             << setw(18) << "Balance" << endl;
+        cout << "\n===== AMORTIZATION SCHEDULE =====\n";
+        cout << "Month\tEMI\t\tInterest\tPrincipal\tBalance\n";
+        cout << "---------------------------------------------------------------\n";
 
-        cout << string(82, '-') << endl;
-
-        for (int i = 1; i <= 12; i++) {
-
+        for (int i = 1; i <= monthsToDisplay; i++) {
             double interest = principal * r;
             double principalPaid = emi - interest;
 
+            // Prevent the final payment from reducing balance below zero
+            if (principalPaid > principal)
+                principalPaid = principal;
+
             principal = principal - principalPaid;
 
-            if (principal < 0)
-                principal = 0;
-
-            cout << left
-                 << setw(10) << (i + moratorium)
-                 << setw(18) << fixed << setprecision(2) << emi
-                 << setw(18) << interest
-                 << setw(18) << principalPaid
-                 << setw(18) << principal << endl;
+            cout << (i + moratorium) << "\t"
+                 << emi << "\t"
+                 << interest << "\t"
+                 << principalPaid << "\t"
+                 << principal << endl;
         }
     }
 };
 
 int main() {
-
     EMICalculator obj;
     LoanApplication application;
-
     Applicant applicant;
 
     double principal, rate, years;
@@ -172,7 +158,8 @@ int main() {
             cout << "\n===== LOAN EMI CALCULATOR =====\n";
 
             cout << "Enter Applicant Name: ";
-            cin >> applicant.name;
+            if (!(cin >> applicant.name))
+                throw -1;
 
             cout << "Enter Applicant Age: ";
             if (!(cin >> applicant.age) || applicant.age <= 0)
@@ -214,8 +201,7 @@ int main() {
             break;
         }
         catch (int error) {
-            cout << "\nWrong Input! Please type only valid numbers.\n";
-
+            cout << "\nWrong Input! Please enter valid values.\n";
             cin.clear();
             cin.ignore(1000, '\n');
         }
@@ -236,10 +222,7 @@ int main() {
     }
 
     // Display Loan Details
-    cout << fixed << setprecision(2);
-
     cout << "\n===== LOAN DETAILS =====\n";
-
     cout << "Applicant Name: " << applicant.name << endl;
     cout << "Applicant Age: " << applicant.age << endl;
     cout << "Loan Amount: " << principal << endl;
@@ -247,7 +230,6 @@ int main() {
     cout << "Loan Duration: " << years << " years" << endl;
     cout << "Processing Fee: " << fee << endl;
     cout << "Moratorium: " << moratorium << " months" << endl;
-
     cout << "\nMonthly EMI: " << emi << endl;
 
     // Display Interest Rate Slab
@@ -258,11 +240,11 @@ int main() {
 
     // Display Amortization Schedule Only if Eligible
     if (eligible) {
-
+        int totalMonths = static_cast<int>(years * 12);
         double financedAmount = principal + fee;
 
         application.displayAmortization(
-            financedAmount, rate, emi, moratorium
+            financedAmount, rate, emi, moratorium, totalMonths
         );
     }
 
