@@ -108,7 +108,7 @@ public:
         cout << endl;
     }
 
-    // Display the first 12 repayment months
+    // Display up to the first 12 repayment months
     void displayAmortization(double principal, double rate,
                              double emi, int moratorium,
                              int totalMonths) const {
@@ -152,10 +152,10 @@ int main() {
     double fee, emi;
     int moratorium;
 
-    // Input and Validation
+    // Stage 1: Collect and validate applicant details
     while (true) {
         try {
-            cout << "\n===== LOAN EMI CALCULATOR =====\n";
+            cout << "\n===== APPLICANT DETAILS =====\n";
 
             cout << "Enter Applicant Name: ";
             if (!(cin >> applicant.name))
@@ -164,6 +164,12 @@ int main() {
             cout << "Enter Applicant Age: ";
             if (!(cin >> applicant.age) || applicant.age <= 0)
                 throw -1;
+
+            // Reject immediately if the age criteria are not satisfied
+            if (applicant.age < 21 || applicant.age > 60) {
+                cout << "\nLoan Rejected: Age criteria not satisfied.\n";
+                return 0;
+            }
 
             cout << "Enter Monthly Salary: ";
             if (!(cin >> applicant.monthlyIncome) ||
@@ -174,6 +180,30 @@ int main() {
             if (!(cin >> applicant.existingObligations) ||
                 applicant.existingObligations < 0)
                 throw -1;
+
+            // Existing obligations at or above 40% leave no room for a new EMI
+            if (applicant.existingObligations >=
+                applicant.monthlyIncome * 0.40) {
+                cout << "\nLoan Rejected: Existing obligations already "
+                     << "reach or exceed 40% of monthly income.\n";
+                return 0;
+            }
+
+            break;
+        }
+        catch (int error) {
+            cout << "\nWrong Input! Please enter valid applicant details.\n";
+            if (cin.eof())
+                return 0;
+            cin.clear();
+            cin.ignore(1000, '\n');
+        }
+    }
+
+    // Stage 2: Ask for loan details only after preliminary eligibility passes
+    while (true) {
+        try {
+            cout << "\n===== LOAN DETAILS =====\n";
 
             cout << "Enter Loan Amount: ";
             if (!(cin >> principal) || principal <= 0)
@@ -201,13 +231,15 @@ int main() {
             break;
         }
         catch (int error) {
-            cout << "\nWrong Input! Please enter valid values.\n";
+            cout << "\nWrong Input! Please enter valid loan details.\n";
+            if (cin.eof())
+                return 0;
             cin.clear();
             cin.ignore(1000, '\n');
         }
     }
 
-    // EMI Calculation
+    // Stage 3: Calculate EMI
     if (fee == 0 && moratorium == 0) {
         emi = obj.calculateEMI(principal, rate, years);
     }
@@ -221,7 +253,7 @@ int main() {
         emi = obj.calculateEMI(principal + fee, rate, years, moratorium);
     }
 
-    // Display Loan Details
+    // Stage 4: Display loan details
     cout << "\n===== LOAN DETAILS =====\n";
     cout << "Applicant Name: " << applicant.name << endl;
     cout << "Applicant Age: " << applicant.age << endl;
@@ -232,21 +264,24 @@ int main() {
     cout << "Moratorium: " << moratorium << " months" << endl;
     cout << "\nMonthly EMI: " << emi << endl;
 
-    // Display Interest Rate Slab
+    // Stage 5: Display interest-rate slab
     application.displayRateSlab(rate);
 
-    // Check Eligibility
+    // Stage 6: Final eligibility check using the calculated EMI
     bool eligible = application.checkEligibility(applicant, emi);
 
-    // Display Amortization Schedule Only if Eligible
-    if (eligible) {
-        int totalMonths = static_cast<int>(years * 12);
-        double financedAmount = principal + fee;
-
-        application.displayAmortization(
-            financedAmount, rate, emi, moratorium, totalMonths
-        );
+    // End the program immediately if the calculated EMI causes rejection
+    if (!eligible) {
+        return 0;
     }
+
+    // Stage 7: Display amortization only for an eligible applicant
+    int totalMonths = static_cast<int>(years * 12);
+    double financedAmount = principal + fee;
+
+    application.displayAmortization(
+        financedAmount, rate, emi, moratorium, totalMonths
+    );
 
     return 0;
 }
